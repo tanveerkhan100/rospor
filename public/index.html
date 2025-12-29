@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comments</title>
+  </head>
+  <body>
+    <h1>Comments</h1>
+    <input type="text" id="comment" placeholder="text here" />
+    <button id="send">Send</button>
+    <div id="comments"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+
+      const commentInput = document.getElementById('comment');
+      const sendBtn = document.getElementById('send');
+      const receiveMessages = document.getElementById('comments');
+
+      const postId = '694bb3674474f1692d1640c9';
+
+      socket.emit('joinPost', postId);
+
+      sendBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const comment = commentInput.value;
+
+        socket.emit('newComment', { postId, comment });
+        commentInput.value = '';
+      });
+
+      socket.on('commentAdded', (data) => {
+        const commentEl = document.createElement('p');
+        commentEl.innerText = data.comment;
+        receiveMessages.appendChild(commentEl);
+      });
+    </script>
+  </body>
+</html>
