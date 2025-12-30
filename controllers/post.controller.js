@@ -32,7 +32,9 @@ const createPost = async (req, res) => {
       'name username avatar'
     );
 
-    return res.status(201).json({ message: 'post created', data: populatedPost });
+    return res
+      .status(201)
+      .json({ message: 'post created', data: populatedPost });
   } catch (error) {
     res.status(500).json({ message: 'internal server error ' });
   }
@@ -186,7 +188,14 @@ const likePost = async (req, res) => {
   try {
     const post = await Post.findById(postId);
     if (!post) {
-      res.status(400).json({ message: 'post not found ' });
+      return res.status(400).json({ message: 'post not found ' });
+    }
+
+    const existingLike = await Like.findOne({ userId: id, postId });
+
+    if (existingLike) {
+      await Like.deleteOne({ _id: existingLike._id });
+      return res.status(200).json({ message: 'post disliked' });
     }
 
     await Like.create({
